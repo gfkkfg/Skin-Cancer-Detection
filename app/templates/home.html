@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Home — SkinSight AI{% endblock %}
+
+{% block body %}
+
+<div class="max-w-5xl mx-auto space-y-12 animate-fadeIn">
+
+    <!-- HERO SECTION -->
+    <section class="rounded-xl2 p-10 bg-glass shadow-panel border border-white/10 text-center space-y-5">
+        
+        <img src="/static/img/logo.svg"
+             class="w-24 mx-auto opacity-90 animate-glow"
+             onerror="this.style.display='none'">
+
+        <h1 class="text-3xl md:text-4xl font-semibold">
+            SkinSight AI — Early Skin Cancer Screening
+        </h1>
+
+        <p class="text-muted max-w-3xl mx-auto leading-relaxed">
+            Upload a dermatoscopic image to receive AI-powered diagnostic analysis,
+            complete with visualization of key clinical regions using Grad-CAM.
+        </p>
+    </section>
+
+
+    <!-- QUICK HISTORY PREVIEW -->
+    <section id="historySection"
+             class="hidden p-6 bg-card rounded-xl2 shadow-panel border border-white/10 space-y-4">
+
+        <div class="flex justify-between items-center">
+            <h3 class="text-lg font-semibold">Recent Analyses</h3>
+
+            <a href="/history" class="text-accent hover:text-accent2 text-sm underline">
+                View All →
+            </a>
+        </div>
+
+        <div id="historyGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+    </section>
+
+
+    <!-- UPLOAD + ANALYZE PANEL -->
+    <section class="p-10 bg-card rounded-xl2 shadow-panel border border-white/10 space-y-6">
+
+        <div>
+            <h2 class="text-xl font-semibold">Upload an Image</h2>
+            <p class="text-muted text-sm">Supported formats: PNG, JPG — Max: 10MB</p>
+        </div>
+
+        <!-- The real form for backend POST -->
+        <form id="analysisForm" action="/predict" method="POST" enctype="multipart/form-data" class="space-y-6">
+
+            <!-- DROPZONE -->
+            <div id="dropzone"
+                 class="border-2 border-dashed border-white/10 rounded-xl2 p-10 text-center
+                        bg-white/5 hover:bg-white/10 transition cursor-pointer
+                        flex flex-col items-center justify-center gap-4">
+
+                <input type="file" name="image" id="fileInput" accept="image/*" class="hidden">
+
+                <p class="text-muted">
+                    Drag & drop an image or
+                    <button id="browseBtn" type="button"
+                            class="text-accent underline font-semibold">
+                        browse
+                    </button>
+                </p>
+
+                <!-- Preview -->
+                <div id="previewWrap" class="hidden mt-3">
+                    <img id="preview"
+                         class="max-w-xs mx-auto rounded-xl2 border border-white/10 shadow-md">
+                </div>
+            </div>
+
+            <!-- ANALYZE BUTTON -->
+            <button id="analyzeBtn" type="submit"
+                    class="w-full py-3 text-lg font-semibold rounded-xl2
+                           bg-gradient-to-r from-accent to-accent2 text-slate-900
+                           hover:opacity-90 transition shadow-lg">
+                Analyze Image
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,17 @@
+.env
+.env.*
+venv/
+__pycache__/
+*.pyc
+
+# Local runtime/output artifacts
+app/static/img/uploads/
+app/history.json
+app/last_result.json
+app/data/*.json
+SkinSight_Report.pdf
+static/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

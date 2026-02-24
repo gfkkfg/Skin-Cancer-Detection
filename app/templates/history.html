@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}History — SkinSight AI{% endblock %}
+
+{% block body %}
+
+<div class="max-w-5xl mx-auto space-y-10 animate-fadeIn">
+
+    <!-- HEADER -->
+    <header class="p-8 bg-glass rounded-xl2 shadow-panel border border-white/10 space-y-2">
+        <h1 class="text-3xl font-semibold text-accent">Prediction History</h1>
+        <p class="text-muted">
+            Review your previous lesion analyses including prediction, subtype, and severity score.
+        </p>
+    </header>
+
+    {% set history = history or [] %}
+    {% if history|length > 0 %}
+
+        <!-- HISTORY GRID -->
+        <section id="historyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for item in history|reverse %}
+            <div class="bg-card rounded-xl2 shadow-panel border border-white/10 p-4
+                        relative group hover:bg-white/5 transition animate-fadeIn"
+                 data-index="{{ (history|length - 1) - loop.index0 }}">
+
+                <!-- DELETE BUTTON -->
+                <button class="delete-btn absolute top-3 right-3 z-20
+                               text-red-400 hover:text-red-300 text-lg opacity-60
+                               group-hover:opacity-100 transition">
+                    ✕
+                </button>
+
+                <!-- IMAGE -->
+                <div class="overflow-hidden rounded-xl2 border border-white/10 mb-4">
+                    <img src="{{ item.uploaded_image }}"
+                         class="w-full h-44 object-cover transition duration-300 group-hover:scale-105">
+                </div>
+
+                <!-- TEXT DETAILS -->
+                <div class="space-y-1 text-sm">
+
+                    <p>
+                        <span class="text-muted">Primary:</span>
+                        <span class="font-semibold">{{ item.prediction }}</span>
+                    </p>
+
+                    <p>
+                        <span class="text-muted">Subtype:</span>
+                        <span class="font-semibold">{{ item.lesion_type }}</span>
+                    </p>
+
+                    <p>
+                        <span class="text-muted">Confidence:</span>
+                        <span class="font-semibold">
+                            {{ (item.confidence * 100) | round(0) }}%
+                        </span>
+                    </p>
+
+                    <p>
+                        <span class="text-muted">Severity:</span>
+                        <span class="font-semibold">{{ item.severity_score }}</span>
+                    </p>
+
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+
+        <!-- CLEAR ALL BUTTON -->
+        <div class="pt-6">
+            <button id="clearHistoryBtn"
+                    class="w-full py-3 bg-red-600/20 border border-red-500/40 text-red-300
+                           rounded-xl2 hover:bg-red-600/30 hover:border-red-400 transition font-semibold">
+                Clear All History
+            </button>
+        </div>
+
+    {% else %}
+
+        <!-- EMPTY STATE -->
+        <div class="p-10 bg-card rounded-xl2 shadow-panel border border-white/10 text-center">
+            <p class="text-lg text-muted">No history found.</p>
+            <p class="text-sm text-muted mt-1">
+                Analyze a skin lesion image to begin tracking your results.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // DELETE SINGLE ITEM
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            const parent = btn.closest("[data-index]");
+            const index = parent.dataset.index;
+            const res = await fetch(`/history/delete/${index}`, { method: "POST" });
+            const data = await res.json();
+            if (data.success) parent.remove();
+        });
+    });
+
+    // CLEAR ALL HISTORY
+    const clearBtn = document.getElementById("clearHistoryBtn");
+    if (clearBtn) {
+        clearBtn.addEventListener("click", async () => {
+            const res = await fetch("/history/clear", { method: "POST" });
+            const data = await res.json();
+            if (data.success) window.location.reload();
+        });
+    }
+});
+</script>
+
+{% endblock %}

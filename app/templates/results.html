@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}Results — SkinSight AI{% endblock %}
+
+{% block body %}
+
+<div class="max-w-5xl mx-auto space-y-12 animate-fadeIn">
+
+    <!-- HEADER -->
+    <header class="p-8 bg-glass rounded-xl2 shadow-panel border border-white/10 space-y-2">
+        <h1 class="text-3xl font-semibold text-accent">Analysis Result</h1>
+        <p class="text-muted">
+            Review the AI diagnostic summary, severity score, and Grad-CAM visualization.
+        </p>
+    </header>
+
+    <!-- RESULTS SECTION -->
+    <section id="results" class="space-y-10 mt-6">
+
+        <!-- SUMMARY CARD -->
+        <div id="summaryCard"
+             class="hidden p-8 bg-glass rounded-xl2 shadow-panel border border-white/10 space-y-8
+                    backdrop-blur-xl animate-fadeIn">
+
+            <h2 class="text-2xl font-semibold text-accent">AI Diagnostic Summary</h2>
+
+            <!-- Prediction, confidence, subtype -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6
+                        bg-white/5 p-6 rounded-xl2 border border-white/10">
+
+                <!-- Level 1 -->
+                <div class="space-y-1">
+                    <label class="text-muted text-sm">Primary Prediction</label>
+                    <h3 id="predLabel" class="text-2xl font-semibold"></h3>
+                </div>
+
+                <!-- Confidence -->
+                <div class="space-y-1">
+                    <label class="text-muted text-sm">Confidence</label>
+                    <span id="confidence"
+                          class="inline-block mt-1 px-3 py-1 rounded-full 
+                                 bg-accent/20 text-accent border border-accent/40">
+                    </span>
+                </div>
+
+                <!-- Subtype -->
+                <div id="lesionBox" class="space-y-1 hidden">
+                    <label class="text-muted text-sm">Subtype</label>
+                    <h3 id="lesionType" class="text-2xl font-semibold"></h3>
+                </div>
+            </div>
+
+            <!-- SEVERITY BAR -->
+            <div id="severityWrap" class="hidden space-y-2 mt-6">
+                <p class="text-sm text-muted">Severity Score</p>
+
+                <div class="w-full bg-slate-700/40 h-3 rounded-xl overflow-hidden">
+                    <div id="severityBar"
+                         class="h-3 rounded-xl transition-all duration-700 bg-gradient-to-r 
+                                from-accent to-accent2">
+                    </div>
+                </div>
+
+                <p id="severityText" class="text-sm mt-1 font-semibold"></p>
+            </div>
+
+            <p id="advice" class="text-muted leading-relaxed"></p>
+        </div>
+
+
+        <!-- VISUALIZATION (GRADCAM) -->
+        <div id="visualCard"
+             class="hidden p-8 bg-glass rounded-xl2 shadow-panel border border-white/10 space-y-6
+                    backdrop-blur-xl animate-fadeIn">
+
+            <h3 class="text-2xl font-semibold text-accent">Image Focus Map (Grad-CAM)</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Processed image -->
+                <figure class="flex flex-col space-y-2">
+                    <figcaption class="text-muted text-sm">Processed Input</figcaption>
+                    <div class="overflow-hidden rounded-xl2 border border-white/10">
+                        <img id="processedImg"
+                             class="rounded-xl2 shadow transition duration-300 hover:scale-[1.03]">
+                    </div>
+                </figure>
+
+                <!-- Heatmap -->
+                <figure class="flex flex-col space-y-2">
+                    <figcaption class="text-muted text-sm">AI Heatmap</figcaption>
+                    <div class="overflow-hidden rounded-xl2 border border-white/10">
+                        <img id="gradcamImg"
+                             class="rounded-xl2 shadow transition duration-300 hover:scale-[1.03]">
+                    </div>
+                </figure>
+
+            </div>
+        </div>
+
+
+        <!-- RECOMMENDATION -->
+        <div id="suggestionCard"
+             class="hidden p-8 bg-glass rounded-xl2 shadow-panel border border-white/10
+                    backdrop-blur-xl animate-fadeIn">
+
+            <h3 class="text-2xl font-semibold mb-3 text-accent">Clinical Recommendation</h3>
+            <p id="suggestionText"
+               class="whitespace-pre-line leading-relaxed text-muted"></p>
+        </div>
+
+
+        <!-- PATIENT DATA -->
+        <form action="{{ url_for('main.generate_pdf') }}" 
+            method="POST"
+            class="p-8 bg-glass rounded-xl2 shadow-panel border border-white/10 
+                    backdrop-blur-xl space-y-6 animate-fadeIn">
+
+            <h2 class="text-2xl font-semibold text-accent mb-4">Personal Information</h2>
+
+            <!-- Name -->
+            <div class="space-y-2">
+                <label class="text-muted text-sm">Full Name</label>
+                <input type="text" name="name" required
+                    class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 
+                            text-white placeholder-white/40 focus:ring-accent focus:outline-none">
+            </div>
+
+            <!-- Age -->
+            <div class="space-y-2">
+                <label class="text-muted text-sm">Age</label>
+                <input type="number" name="age" required
+                    class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 
+                            text-white placeholder-white/40 focus:ring-accent focus:outline-none">
+            </div>
+
+            <!-- DOB -->
+            <div class="space-y-2">
+                <label class="text-muted text-sm">Date of Birth</label>
+                <input type="date" name="dob" required
+                    class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 
+                            text-white focus:ring-accent focus:outline-none">
+            </div>
+
+            <!-- Gender -->
+            <div class="space-y-2">
+                <label class="text-muted text-sm">Gender</label>
+                <select name="gender" required
+                        class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 
+                            text-white placeholder-white/40 focus:ring-accent focus:outline-none">
+                    <option value="" disabled selected class="text-slate-700">Select Gender</option>
+                    <option class="text-slate-900">Male</option>
+                    <option class="text-slate-900">Female</option>
+                    <option class="text-slate-900">Other</option>
+                </select>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+
+                <!-- Download PDF Button -->
+                <button class="py-3 text-lg font-semibold rounded-xl 
+                            bg-gradient-to-r from-accent to-accent2 
+                            hover:opacity-90 transition shadow-lg">
+                    Download PDF Report
+                </button>
+
+                <!-- Go to Home Page -->
+                <a href="{{ url_for('main.home') }}"
+                class="py-3 text-lg font-semibold rounded-xl text-center
+                        bg-white/10 border border-white/20 text-white
+                        hover:bg-white/20 transition shadow-lg">
+                    Go to Home Page
+                </a>
+
+                <!-- Go to History Page -->
+                <a href="{{ url_for('main.history_page') }}"
+                class="py-3 text-lg font-semibold rounded-xl text-center
+                        bg-white/10 border border-white/20 text-white
+                        hover:bg-white/20 transition shadow-lg">
+                    View History
+                </a>
+
+            </div>
+        </form>
+        
+
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        // Fetch last result JSON
+        const res = await fetch("/last_result.json?_=" + Date.now());
+        if (!res.ok) throw new Error("Failed to fetch last result");
+        const result = await res.json();
+
+        if (!result || !result.level1) throw new Error("No prediction data found");
+
+        // Summary
+        const predLabel = document.getElementById("predLabel");
+        const confidencePill = document.getElementById("confidence");
+        const lesionBox = document.getElementById("lesionBox");
+        const lesionType = document.getElementById("lesionType");
+        const summaryCard = document.getElementById("summaryCard");
+
+        predLabel.textContent = result.level1.prediction || "N/A";
+        confidencePill.textContent = Math.round((result.level1.confidence || 0) * 100) + "%";
+
+        if (result.lesion_type && result.lesion_type !== result.level1.prediction) {
+            lesionBox.classList.remove("hidden");
+            lesionType.textContent = result.lesion_type;
+        } else {
+            lesionBox.classList.add("hidden");
+        }
+
+        // Severity
+        const severityWrap = document.getElementById("severityWrap");
+        const severityBar = document.getElementById("severityBar");
+        const severityText = document.getElementById("severityText");
+
+        if (result.severity !== undefined) {
+            severityWrap.classList.remove("hidden");
+            severityBar.style.width = result.severity + "%";
+
+            if (result.severity < 40) {
+                severityBar.style.background = "#00c776";
+                severityText.textContent = "Low Risk";
+            } else if (result.severity < 70) {
+                severityBar.style.background = "#e6c200";
+                severityText.textContent = "Moderate Risk";
+            } else if (result.severity < 85) {
+                severityBar.style.background = "#ff8c00";
+                severityText.textContent = "High Risk";
+            } else {
+                severityBar.style.background = "#ff3b30";
+                severityText.textContent = "Critical Risk";
+            }
+        }
+
+        // Advisory
+        document.getElementById("advice").textContent = result.advisory || "";
+        document.getElementById("suggestionText").textContent = result.advisory || "";
+
+        // Images
+        const processedImg = document.getElementById("processedImg");
+        const gradcamImg = document.getElementById("gradcamImg");
+
+        processedImg.src = result.preprocessed || "";
+        gradcamImg.src = result.gradcam || "";
+
+        // Show cards
+        summaryCard.classList.remove("hidden");
+        document.getElementById("visualCard").classList.remove("hidden");
+        document.getElementById("suggestionCard").classList.remove("hidden");
+
+    } catch (err) {
+        console.error("Results load failed:", err);
+        alert("Failed to load analysis. Please try again.");
+        window.location.href = "/";
+    }
+});
+</script>
+
+{% endblock %}

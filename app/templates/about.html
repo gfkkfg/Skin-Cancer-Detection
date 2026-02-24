@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block body %}
+
+<!-- PAGE TITLE -->
+<div class="text-center space-y-4 animate-fadeIn">
+    <h1 class="text-4xl font-bold text-accent">About SkinSight AI</h1>
+    <p class="text-muted text-lg max-w-2xl mx-auto">
+        An AI-powered dermatology assistant built to help you understand skin conditions 
+        quickly, accurately, and safely.
+    </p>
+</div>
+
+<!-- ABOUT PROJECT CARD -->
+<div class="p-10 bg-glass rounded-xl2 border border-white/10 shadow-panel backdrop-blur-xl    
+            max-w-5xl mx-auto animate-fadeIn flex flex-col space-y-6">
+
+    <h2 class="text-2xl font-semibold text-accent">What is SkinSight?</h2>
+    <p class="text-muted leading-relaxed">
+        SkinSight is a machine learning–powered skin diagnostic system designed to analyze
+        skin images and predict dermatological conditions. It helps early awareness,
+        symptom understanding, and encourages timely medical consultation.
+    </p>
+
+    <p class="text-muted leading-relaxed">
+        Using a deep convolutional neural network with attention modules and Grad-CAM 
+        visualization, SkinSight highlights the exact regions influencing predictions—
+        ensuring transparency and user trust.
+    </p>
+</div><br>
+
+
+<!-- TECH STACK CARD -->
+<div class="p-10 bg-glass rounded-xl2 border border-white/10 shadow-panel backdrop-blur-xl
+            max-w-5xl mx-auto animate-fadeIn space-y-6">
+
+    <h2 class="text-2xl font-semibold text-accent">Technology Behind SkinSight</h2>
+
+    <ul class="grid grid-cols-1 md:grid-cols-2 gap-6 text-muted">
+        <li class="bg-white/5 p-5 rounded-xl border border-white/10">
+            ✔ Deep Learning (PyTorch)
+        </li>
+        <li class="bg-white/5 p-5 rounded-xl border border-white/10">
+            ✔ Timm + Custom CNN + CBAM Attention
+        </li>
+        <li class="bg-white/5 p-5 rounded-xl border border-white/10">
+            ✔ Grad-CAM Explainability
+        </li>
+        <li class="bg-white/5 p-5 rounded-xl border border-white/10">
+            ✔ Flask Backend API
+        </li>
+        <li class="bg-white/5 p-5 rounded-xl border border-white/10">
+            ✔ PDF Report Generation
+        </li>
+    </ul>
+</div><br>
+
+
+<!-- FEATURES CARD -->
+<div class="p-10 bg-glass rounded-xl2 border border-white/10 shadow-panel backdrop-blur-xl
+            max-w-5xl mx-auto animate-fadeIn space-y-6">
+
+    <h2 class="text-2xl font-semibold text-accent">Key Features</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div class="p-6 bg-white/5 border border-white/10 rounded-xl2">
+            <h3 class="text-xl font-semibold text-accent2">AI Skin Diagnosis</h3>
+            <p class="text-muted mt-2 leading-relaxed">
+                Detects multiple skin conditions using a trained CNN model.
+            </p>
+        </div>
+
+        <div class="p-6 bg-white/5 border border-white/10 rounded-xl2">
+            <h3 class="text-xl font-semibold text-accent2">Heatmap Visualization</h3>
+            <p class="text-muted mt-2 leading-relaxed">
+                Shows which parts of the skin image influenced the prediction.
+            </p>
+        </div>
+
+        <div class="p-6 bg-white/5 border border-white/10 rounded-xl2">
+            <h3 class="text-xl font-semibold text-accent2">Full Prediction Summary</h3>
+            <p class="text-muted mt-2 leading-relaxed">
+                Confidence scores, subtype analysis, and severity estimation.
+            </p>
+        </div>
+
+        <div class="p-6 bg-white/5 border border-white/10 rounded-xl2">
+            <h3 class="text-xl font-semibold text-accent2">History Tracking</h3>
+            <p class="text-muted mt-2 leading-relaxed">
+                Stores prediction results for later reference.
+            </p>
+        </div>
+    </div>
+</div><br>
+
+
+<!-- DISCLAIMER -->
+<div class="p-10 bg-white/5 rounded-xl2 border border-white/10 shadow-panel max-w-4xl mx-auto
+            text-center animate-fadeIn">
+
+    <h2 class="text-2xl font-semibold text-accent mb-3">Medical Disclaimer</h2>
+    <p class="text-muted text-sm leading-relaxed">
+        SkinSight is not a medical diagnostic tool. It is intended only for informational 
+        purposes and should not replace professional medical evaluations. For accurate diagnosis 
+        and treatment, please consult a certified dermatologist.
+    </p>
+</div>
+
+{% endblock %}

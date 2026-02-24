@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="AI-powered skin cancer detection and visual explanation (GradCAM)." />
+  <meta name="theme-color" content="#0d1420" />
+
+  <title>{% block title %}SkinSight AI{% endblock %}</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.png') }}" />
+
+  <!-- Inter font (preconnect + font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    /* Tailwind theme extensions (keeps your color tokens + animations) */
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: {
+            bg1: "#0d1420",
+            bg2: "#0b1c33",
+            card: "#111a2c",
+            muted: "#9eb2c7",
+            accent: "#73e3c4",
+            accent2: "#4da8ff",
+            glass: "rgba(255,255,255,0.05)",
+          },
+          borderRadius: { xl2: "16px" },
+          boxShadow: { panel: "0 8px 26px rgba(0,0,0,0.45)" },
+          keyframes: {
+            fadeIn: { "0%": { opacity: 0, transform: "translateY(10px)" }, "100%": { opacity: 1, transform: "translateY(0)" } },
+            glow: { "0%": { opacity: 0.7 }, "100%": { opacity: 1 } }
+          },
+          animation: {
+            fadeIn: "fadeIn 0.45s ease-out",
+            glow: "glow 2s alternate-reverse infinite ease-in-out"
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- App JS (deferred) -->
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+
+  <style>
+    /* small extra polish for focus outlines and reduced motion */
+    :focus { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 3px rgba(77,168,255,0.12); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-slate-200 bg-gradient-to-br from-bg1 to-bg2 p-4 md:p-8">
+  <!-- Skip link -->
+  <a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 bg-black/70 px-3 py-2 rounded-md" href="#main">Skip to content</a>
+
+  <!-- NAVBAR -->
+  <header class="mb-8">
+    <nav class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <a href="/" class="flex items-center gap-3">
+          <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="SkinSight logo" class="w-12 h-12 rounded-md bg-white/5 p-1 object-contain" onerror="this.style.display='none'">
+          <div>
+            <div class="text-lg font-semibold text-accent">SkinSight AI</div>
+            <div class="text-xs text-muted -mt-0.5">Clinical Lesion Analyzer</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Desktop links -->
+      <div class="hidden md:flex items-center gap-6">
+        <a href="/" class="text-sm hover:text-accent transition">Home</a>
+        <a href="/history" class="text-sm hover:text-accent transition">History</a>
+        <a href="/about" class="text-sm hover:text-accent transition">About</a>
+
+        <!-- Theme toggle -->
+        <button id="themeToggle" aria-label="Toggle theme" class="ml-2 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/6">
+          <svg id="themeIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 3v1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M21 12h-1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M12 21v-1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M3 12h1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="12" cy="12" r="3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile menu button -->
+      <div class="md:hidden flex items-center">
+        <button id="mobileMenuBtn" aria-expanded="false" aria-label="Open menu" class="p-2 rounded-md bg-white/5 hover:bg-white/6">
+          <svg id="mobileOpenIcon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile nav panel -->
+    <div id="mobileMenu" class="md:hidden mt-3 hidden max-w-3xl mx-auto">
+      <div class="bg-card rounded-xl2 p-4 shadow-panel space-y-3">
+        <a href="/" class="block py-2 px-3 rounded hover:bg-white/3">Home</a>
+        <a href="/history" class="block py-2 px-3 rounded hover:bg-white/3">History</a>
+        <a href="/about" class="block py-2 px-3 rounded hover:bg-white/3">About</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main id="main" class="w-full max-w-5xl mx-auto">
+    {% block body %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-5xl mx-auto mt-12 text-center text-sm text-muted">
+    <div class="bg-transparent p-4 rounded-xl2">
+      <div class="mb-2">AI assistance only — not a medical diagnosis. Always consult a dermatologist or healthcare professional.</div>
+      <div class="text-xs">© {{ current_year }} SkinSight AI • Built with care</div>
+    </div>
+  </footer>
+
+  <!-- Small inline JS: mobile menu + theme toggle -->
+  <script>
+    (function () {
+      // Mobile menu toggle
+      const btn = document.getElementById('mobileMenuBtn');
+      const panel = document.getElementById('mobileMenu');
+      if (btn && panel) {
+        btn.addEventListener('click', () => {
+          const open = panel.classList.toggle('hidden') === false;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      // Simple theme toggle (stores preference in localStorage)
+      const themeToggle = document.getElementById('themeToggle');
+      const root = document.documentElement;
+      const THEME_KEY = 'skinsight_theme';
+      function setDark(dark) {
+        if (dark) {
+          root.classList.add('dark');
+          localStorage.setItem(THEME_KEY, 'dark');
+        } else {
+          root.classList.remove('dark');
+          localStorage.setItem(THEME_KEY, 'light');
+        }
+      }
+      // initialize from preference or system
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light') setDark(false);
+      else setDark(true); // default dark
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const dark = !root.classList.contains('dark');
+          setDark(dark);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
